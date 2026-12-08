@@ -12,11 +12,15 @@ const SECTIONS := [
 	{"name": "Display", "rows": [
 		{"type": "choice", "key": "display/window_mode", "label": "Window mode", "options": ["Windowed", "Borderless fullscreen", "Exclusive fullscreen"]},
 		{"type": "choice", "key": "display/resolution", "label": "Window size", "hint": "Used in windowed mode", "options": []},
-		{"type": "choice", "key": "display/pixel_size", "label": "Pixel size", "hint": "Smaller pixels show more of the village", "options": ["Fine (3x)", "Classic (4x)", "Chunky (6x)"]},
+		{"type": "choice", "key": "display/pixel_size", "label": "Village size", "hint": "Smaller shows more of the village", "options": ["Small", "Normal", "Large"]},
 		{"type": "toggle", "key": "display/vsync", "label": "V-sync", "hint": "Stops tearing, may add a little input delay"},
 		{"type": "choice", "key": "display/max_fps", "label": "Frame-rate limit", "options": ["30", "60", "120", "144", "240", "No limit"]},
 		{"type": "toggle", "key": "display/shadows", "label": "Shadows"},
 		{"type": "toggle", "key": "display/show_fps", "label": "Show frame rate"},
+	]},
+	{"name": "Village", "rows": [
+		{"type": "choice", "key": "world/village", "label": "Village", "hint": "Used the next time you open the game", "options": ["Surprise me", "Terraced borgo", "Piazza with a fountain", "Harbour and lighthouse", "Pitched tegole roofs", "Festa night"]},
+		{"type": "choice", "key": "world/season", "label": "Time of year", "hint": "Used the next time you open the game", "options": ["Follow the calendar", "Summer", "Spring", "Autumn", "Winter", "Christmas", "Halloween", "Easter"]},
 	]},
 	{"name": "Sound", "rows": [
 		{"type": "slider", "key": "audio/master", "label": "Master volume"},
@@ -56,7 +60,8 @@ func _ready() -> void:
 	theme = UiKit.theme()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var dim := ColorRect.new()
-	dim.color = Color(UiKit.GROUND, 0.86)
+	# The night village, darkened; the settings themselves sit on a paper card.
+	dim.color = Color(UiKit.INK, 0.72)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -71,10 +76,7 @@ func _ready() -> void:
 	outer.add_theme_constant_override("separation", 40)
 	margin.add_child(outer)
 
-	var heading := UiKit.label("Settings", UiKit.SIZE_HEADING, UiKit.MIST)
-	heading.add_theme_color_override("font_shadow_color", UiKit.MORTAR)
-	heading.add_theme_constant_override("shadow_offset_x", 0)
-	heading.add_theme_constant_override("shadow_offset_y", 6)
+	var heading := UiKit.night_title("Settings", UiKit.SIZE_HEADING)
 	outer.add_child(heading)
 
 	var body := HBoxContainer.new()
@@ -118,7 +120,7 @@ func _ready() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 24)
 	outer.add_child(footer)
-	var note := UiKit.label("Changes are saved as you make them.", UiKit.SIZE_SMALL, UiKit.MIST_MUTED)
+	var note := UiKit.night_title("Changes are saved as you make them.", UiKit.SIZE_SMALL)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	footer.add_child(note)

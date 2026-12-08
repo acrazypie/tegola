@@ -1,9 +1,11 @@
 extends RefCounted
-## The shared look of the diorama: procedural pixel textures, toon materials and
-## outlined primitive meshes. Everything is static and cached, so call freely.
+## The shared look of the diorama: ink materials (colours from Look), wobbly ink
+## outlines and outlined primitive meshes. Everything is static and cached, so call freely.
+## (The pixel textures below are kept only as keys for the old texture kinds.)
 
-const TOON_SHADER: Shader = preload("res://assets/shaders/toon.gdshader")
-const OUTLINE_SHADER: Shader = preload("res://assets/shaders/outline.gdshader")
+const Look = preload("res://src/world/look.gd")
+const INK_SHADER: Shader = preload("res://assets/shaders/ink.gdshader")
+const INK_LINE_SHADER: Shader = preload("res://assets/shaders/ink_line.gdshader")
 const HOTSPOT_SHADER: Shader = preload("res://assets/shaders/hotspot.gdshader")
 ## One texture tile (32 px) covers this many world units: about 13 px per unit.
 const TILE_UNITS := 2.4
@@ -43,22 +45,16 @@ static func texture(kind: String) -> Texture2D:
 	return tex
 
 
-## Toon material. `side_kind` textures the sides (and everything when no top is given),
-## `top_kind` textures upward faces only. Cached by its arguments.
+## Ink material. `side_kind` names the surface ("slate", "brick", "wood", "grass",
+## "dirt", "door") and picks its colour from Look; `top_kind` does the same for upward
+## faces only. Plain colours pass through, or get Look's recolour. Cached by its arguments.
 static func toon(color: Color, side_kind: String = "", top_kind: String = "", scale: float = 1.0 / TILE_UNITS) -> ShaderMaterial:
 	var key := "%s|%s|%s|%f" % [color.to_html(), side_kind, top_kind, scale]
 	if _materials.has(key):
 		return _materials[key]
 	var m := ShaderMaterial.new()
-	m.shader = TOON_SHADER
-	m.set_shader_parameter("tint", color)
-	m.set_shader_parameter("tex_scale", scale)
-	if side_kind != "":
-		m.set_shader_parameter("tex", texture(side_kind))
-		m.set_shader_parameter("use_tex", true)
-	if top_kind != "":
-		m.set_shader_parameter("tex_top", texture(top_kind))
-		m.set_shader_parameter("use_top", true)
+	m.shader = INK_SHADER
+	Look.dress(m, color, side_kind, top_kind)
 	_materials[key] = m
 	return m
 
@@ -104,7 +100,10 @@ static func set_hotspot_flashing(on: bool) -> void:
 static func outline_material() -> ShaderMaterial:
 	if _outline == null:
 		_outline = ShaderMaterial.new()
-		_outline.shader = OUTLINE_SHADER
+		_outline.shader = INK_LINE_SHADER
+		_outline.set_shader_parameter("color", Look.c("ink"))
+		_outline.set_shader_parameter("width", Look.current["line"])
+		_outline.set_shader_parameter("wobble", Look.current["wobble"])
 	return _outline
 
 

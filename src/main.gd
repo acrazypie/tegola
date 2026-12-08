@@ -1,12 +1,16 @@
 extends Node
-## Tegola: a chill isometric pixel-art game set on a sleepy village at night.
+## Tegola: a chill isometric game set on a sleepy village at night, drawn in ink.
 ## You are the wrench: bonk robots and smash crates for scraps, then hold the
 ## button on a flashing broken roof to fix it with those scraps.
-## The 3D village renders small inside GameView and is scaled up by whole pixels;
-## the menus and HUD render at full 1920x1080 on top.
+## The 3D village renders at full resolution inside GameView, with a paper overlay
+## multiplied over it; the menus and HUD render on top.
 
 const Tuning = preload("res://src/core/tuning.gd")
 const PixelArt = preload("res://src/world/pixel_art.gd")
+const Look = preload("res://src/world/look.gd")
+const PAPER_SHADER: Shader = preload("res://assets/shaders/paper.gdshader")
+const Seasons = preload("res://src/world/seasons.gd")
+const Dressing = preload("res://src/world/dressing.gd")
 const RoofHole = preload("res://src/gameplay/roof_hole.gd")
 const Robot = preload("res://src/actors/robot.gd")
 const Scrap = preload("res://src/gameplay/scrap.gd")
@@ -18,7 +22,7 @@ const TUNING_PATH := "res://assets/data/tuning.tres"
 const FIX_LINES := ["Good as new.", "Snug and dry.", "Nice slate!", "Tidy.", "Lovely."]
 const BONK_LINES := ["Bonk!", "Off you go.", "Recycled.", "Shoo!"]
 const PATCH_FRESH := Color("#a6f0d8")
-const PATCH_SETTLED := Color("#7f8fd6")
+const PATCH_SETTLED := Color("#c8674a")  # Look "slate": terracotta tegole
 const SCRAP_COLORS := [Color("#c58cff"), Color("#f0dcff"), Color("#9a6bff")]
 ## Ground directions that read as screen-right and screen-up from the camera.
 const SCREEN_RIGHT := Vector3(0.70710678, 0.0, -0.70710678)
@@ -57,6 +61,13 @@ var _settings_screen
 var _settings_return := State.TITLE
 var _focus := Vector3.ZERO
 var _zoom := 0
+## Screen pixels per old game-view pixel. Zoom levels and pick radii are tuned in
+## game-view pixels, so they are scaled by this ("Village size" setting).
+var _view_scale := 4.0
+## Which of the five villages this run is, and the season it is dressed for.
+var village_name := "terraces"
+var season_name := "summer"
+var dressing
 var _dragging := false
 var _mouse_inside := true
 var _cooldown := 0.0
@@ -77,13 +88,27 @@ func _ready() -> void:
 		tuning = Tuning.new()
 	# The "sun" is the moon: a cool, low light from the upper left.
 	sun.look_at_from_position(Vector3(-14, 20, 8), Vector3.ZERO, Vector3.UP)
+	# Pick the village and the time of year first: colours and layout depend on them.
+	village_name = _pick_village()
+	season_name = _pick_season()
+	Look.set_season(season_name)
+	Dressing.tune(tuning, village_name)
+	Look.apply_environment($GameView/World/WorldEnvironment.environment, sun)
+	# Paper goes right after the 3D view, so the HUD and menus stay crisp above it.
+	var paper := Look.paper_overlay(PAPER_SHADER)
+	add_child(paper)
+	move_child(paper, game_view.get_index() + 1)
 	# Ground distances along screen-up are foreshortened by the camera's elevation.
 	_sin_elevation = Vector3(1.0, 0.75, 1.0).normalized().y
 
 	village.build(rng, tuning)
 	ambient.setup(village, particles, rng)
+	dressing = Dressing.new()
+	dressing.name = "Dressing"
+	world.add_child(dressing)
+	dressing.build(self, village_name, season_name, rng.randi())
 	_zoom = clampi(tuning.default_zoom, 0, tuning.zoom_levels.size() - 1)
-	iso_camera.pixels_per_unit = tuning.zoom_levels[_zoom]
+	_apply_zoom()
 	iso_camera.sharpness = tuning.follow_sharpness
 	_focus = Vector3(0, village.home().top, 0)
 	iso_camera.snap_to(_focus)
@@ -98,6 +123,7 @@ func _ready() -> void:
 	for screen in [_start_screen, _pause_menu, _settings_screen]:
 		screen.visible = false
 		menus.add_child(screen)
+	_start_screen.set_place("%s · %s" % [Dressing.VARIANT_NAMES[village_name], Seasons.NAMES[season_name]])
 	_start_screen.play_pressed.connect(_start_game)
 	_start_screen.settings_pressed.connect(_open_settings)
 	_start_screen.quit_pressed.connect(_quit)
@@ -205,7 +231,7 @@ func _pan_with_keys_and_edges(delta: float) -> void:
 	if input == Vector2.ZERO:
 		return
 	var speed := lerpf(tuning.pan_speed_min, tuning.pan_speed_max, float(Settings.get_value("controls/pan_speed")) / 100.0)
-	var zoom_factor: float = tuning.zoom_levels[tuning.default_zoom] / iso_camera.pixels_per_unit
+	var zoom_factor: float = tuning.zoom_levels[tuning.default_zoom] * _view_scale / iso_camera.pixels_per_unit
 	_focus += (SCREEN_RIGHT * input.x - SCREEN_UP * input.y / _sin_elevation) * speed * zoom_factor * delta
 	_clamp_focus()
 
@@ -216,15 +242,35 @@ func _clamp_focus() -> void:
 	_focus.z = flat.y
 
 
+## The village from Settings, or a random one ("Surprise me").
+func _pick_village() -> String:
+	var i := int(Settings.get_value("world/village"))
+	if i <= 0 or i > Dressing.VARIANTS.size():
+		return Dressing.VARIANTS[rng.randi() % Dressing.VARIANTS.size()]
+	return Dressing.VARIANTS[i - 1]
+
+
+## The season from Settings, or today's from the calendar ("Follow the calendar").
+func _pick_season() -> String:
+	var i := int(Settings.get_value("world/season"))
+	if i <= 0 or i > Seasons.ALL.size():
+		return Seasons.today()
+	return Seasons.ALL[i - 1]
+
+
 func _set_zoom(index: int) -> void:
 	_zoom = clampi(index, 0, tuning.zoom_levels.size() - 1)
-	iso_camera.pixels_per_unit = tuning.zoom_levels[_zoom]
+	_apply_zoom()
+
+
+func _apply_zoom() -> void:
+	iso_camera.pixels_per_unit = tuning.zoom_levels[_zoom] * _view_scale
 
 
 # ---------- the hammer ----------
 
 ## The robot, crate or broken roof under the mouse pointer, or null. Picks on screen, in
-## game-view pixels, so it matches exactly what the player sees.
+## screen pixels, so it matches exactly what the player sees.
 func _pick():
 	var mouse := game_view.get_local_mouse_position() / float(game_view.stretch_shrink)
 	var zoom_scale: float = iso_camera.pixels_per_unit / tuning.zoom_levels[tuning.default_zoom]
@@ -408,7 +454,8 @@ func _pick_kind() -> int:
 
 
 func _spawn_robot_anywhere(drop: bool) -> void:
-	var b = village.buildings[rng.randi() % village.buildings.size()]
+	var in_play: Array = village.playable()
+	var b = in_play[rng.randi() % in_play.size()]
 	var spot = village.rand_spot(b, 1.2, 0.7, true)
 	if spot != null:
 		_spawn_robot(b, spot, drop)
@@ -416,7 +463,8 @@ func _spawn_robot_anywhere(drop: bool) -> void:
 
 func _seed_world() -> void:
 	for k in tuning.start_holes:
-		var b = village.buildings[rng.randi() % village.buildings.size()]
+		var in_play: Array = village.playable()
+		var b = in_play[rng.randi() % in_play.size()]
 		var spot = village.rand_spot(b, 1.1, 0.9)
 		if spot != null:
 			_make_hole(b, spot)
@@ -530,7 +578,8 @@ func _quit() -> void:
 
 func _on_setting_changed(key: String) -> void:
 	if key == "display/pixel_size" or key == "*":
-		game_view.stretch_shrink = Settings.PIXEL_SIZES[int(Settings.get_value("display/pixel_size"))]
+		_view_scale = float(Settings.PIXEL_SIZES[int(Settings.get_value("display/pixel_size"))])
+		_apply_zoom()
 	if key == "display/shadows" or key == "*":
 		sun.shadow_enabled = bool(Settings.get_value("display/shadows"))
 	if key == "access/reduce_flashing" or key == "*":

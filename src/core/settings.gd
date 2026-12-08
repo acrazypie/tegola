@@ -7,7 +7,7 @@ signal changed(key: String)
 const PATH := "user://settings.cfg"
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
 const FPS_CAPS: Array[int] = [30, 60, 120, 144, 240, 0]
-## Screen pixels per art pixel for the game view.
+## How close the camera sits ("Village size"): screen pixels per old game-view pixel.
 const PIXEL_SIZES: Array[int] = [3, 4, 6]
 const CURSOR_SCALES: Array[float] = [3.0, 4.0, 6.0]
 const DEFAULTS := {
@@ -30,6 +30,8 @@ const DEFAULTS := {
 	"access/reduce_motion": false,
 	"access/reduce_flashing": false,
 	"access/show_tips": true,
+	"world/village": 0,
+	"world/season": 0,
 }
 ## Keyboard actions the player may rebind, with their names in the settings screen.
 const REBINDABLE := {

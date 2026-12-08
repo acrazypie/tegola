@@ -3,6 +3,7 @@ extends Node3D
 ## "can I stand here / is this blocked" questions the roofer and robots ask.
 
 const PixelArt = preload("res://src/world/pixel_art.gd")
+const Look = preload("res://src/world/look.gd")
 const Tuning = preload("res://src/core/tuning.gd")
 const Crate = preload("res://src/gameplay/crate.gd")
 
@@ -40,6 +41,29 @@ func build(rng: RandomNumberGenerator, tuning: Tuning) -> void:
 	_build_trees()
 	_build_fence()
 	_build_well_and_flowers()
+
+
+## Cottages still in play: robots, crates and broken roofs only go on these.
+func playable() -> Array:
+	return buildings.filter(func(b) -> bool: return not b.has_meta("retired"))
+
+
+## Takes a cottage out of play (Dressing does this for the piazza, which replaces
+## one, and for pitched roofs). Its crates go. With `raise` 0 the cottage is gone
+## and nothing stands there any more; otherwise its roof becomes `raise` taller,
+## so nothing can step onto it.
+func retire_building(b: Building, raise: float = 0.0) -> void:
+	b.set_meta("retired", true)
+	for crate in crates.duplicate():
+		if crate.building == b:
+			crates.erase(crate)
+			crate.queue_free()
+	for o in _boxes.duplicate():
+		if o["b"] == b:
+			if raise > 0.0:
+				o["top"] = float(o["top"]) + raise
+			else:
+				_boxes.erase(o)
 
 
 ## The middle cottage, where the game starts.
@@ -119,13 +143,58 @@ func _no_shadow(node: MeshInstance3D) -> MeshInstance3D:
 func _build_island() -> void:
 	var r := island_radius
 	_add(_no_shadow(PixelArt.cylinder(r, r - 0.4, 0.8, 16, PixelArt.toon(Color.WHITE, "dirt", "grass"), Vector3(0, -0.4, 0), 0.08)))
-	_add(PixelArt.cylinder(r - 0.4, 0.4, 9.0, 16, PixelArt.toon(Color.WHITE, "dirt"), Vector3(0, -5.3, 0), 0.08))
-	var root_mat := PixelArt.toon(Color("#4a3a54"))
-	for k in 10:
+	# Underneath: an upside-down cone of earth and rock, in strata that narrow toward
+	# the tip, each band turned a little so the facets don't line up.
+	var bands := [
+		{"h": 2.0, "to": 0.86, "mat": PixelArt.toon(Color.WHITE, "dirt")},
+		{"h": 2.4, "to": 0.72, "mat": PixelArt.toon(Color("#9c7a5e"))},
+		{"h": 2.6, "to": 0.55, "mat": PixelArt.toon(Color("#86695a"))},
+		{"h": 2.8, "to": 0.34, "mat": PixelArt.toon(Color("#6f5a58"))},
+		{"h": 3.0, "to": 0.12, "mat": PixelArt.toon(Color("#5c4b55"))},
+		{"h": 2.2, "to": 0.0, "mat": PixelArt.toon(Color("#4a3c4a"))},
+	]
+	var y := -0.8
+	var top_r := r - 0.4
+	var cone_top := y
+	for i in bands.size():
+		var band: Dictionary = bands[i]
+		var h: float = band["h"]
+		var bottom_r := maxf((r - 0.4) * float(band["to"]), 0.05)
+		var seg := PixelArt.cylinder(top_r, bottom_r, h, 14, band["mat"], Vector3(0, y - h / 2.0, 0), 0.07)
+		seg.rotation.y = i * 0.21
+		_add(seg)
+		y -= h
+		top_r = bottom_r
+	var cone_depth := cone_top - y
+	# Rocks bulging out of the cone, and roots hanging from it.
+	var rock_mat := PixelArt.toon(Color("#7d6a66"))
+	for k in 14:
 		var a := _rng.randf() * TAU
-		var d := _rng.randf_range(6.0, 13.0)
-		var h := _rng.randf_range(2.0, 4.0)
-		_add(PixelArt.cylinder(_rng.randf_range(0.4, 0.9), 0.02, h, 5, root_mat, Vector3(cos(a) * d, -9.0 - h / 2.0 + d * 0.25, sin(a) * d), 0.0))
+		var t := _rng.randf_range(0.1, 0.75)
+		var at_r := _cone_radius(t)
+		var ry := cone_top - t * cone_depth
+		_add(PixelArt.ball(_rng.randf_range(0.7, 1.5), rock_mat, Vector3(cos(a) * at_r, ry, sin(a) * at_r), 0.06, 5))
+	var root_mat := PixelArt.toon(Color("#4a3a54"))
+	for k in 12:
+		var a := _rng.randf() * TAU
+		var t := _rng.randf_range(0.05, 0.6)
+		var at_r := _cone_radius(t) * 0.9
+		var h := _rng.randf_range(1.6, 3.6)
+		var ry := cone_top - t * cone_depth - h / 2.0
+		_add(PixelArt.cylinder(_rng.randf_range(0.25, 0.5), 0.02, h, 5, root_mat, Vector3(cos(a) * at_r, ry, sin(a) * at_r), 0.0))
+
+
+## The cone's radius at depth fraction `t` (0 = just under the grass, 1 = the tip).
+## Matches the bands above closely enough to sit rocks and roots on it.
+func _cone_radius(t: float) -> float:
+	var r := island_radius - 0.4
+	var depths := [0.0, 0.134, 0.295, 0.47, 0.658, 0.852, 1.0]
+	var radii := [1.0, 0.86, 0.72, 0.55, 0.34, 0.12, 0.0]
+	for i in range(1, depths.size()):
+		if t <= depths[i]:
+			var f := (t - float(depths[i - 1])) / (float(depths[i]) - float(depths[i - 1]))
+			return r * lerpf(float(radii[i - 1]), float(radii[i]), f)
+	return 0.0
 
 
 # ---------- cottages ----------
@@ -226,9 +295,9 @@ func _build_houses() -> void:
 			_add(PixelArt.box(Vector3(0.12, 1.1, 0.12), wood, ln + Vector3(0, 0.55, 0), 0.03))
 			_add(PixelArt.box(Vector3(0.3, 0.34, 0.3), lamp, ln + Vector3(0, 1.25, 0), 0.04))
 			var light := OmniLight3D.new()
-			light.light_color = Color("#ffcf9e")
-			light.light_energy = 1.1
-			light.omni_range = 5.5
+			light.light_color = Look.c("lamp")
+			light.light_energy = Look.current["lamp_e"]
+			light.omni_range = Look.current["lamp_range"]
 			light.position = ln + Vector3(0, 1.5, 0)
 			add_child(light)
 			b.occupied.append({"x": ln.x, "z": ln.z, "r": 0.6, "deco": true})
@@ -236,14 +305,46 @@ func _build_houses() -> void:
 
 # ---------- ground life: trees, fence, well, flowers ----------
 
+## How far a tree's crown spreads from its trunk at scale 1 (leaf offset + ball radius).
+const TREE_REACH := 2.5
+
+
+## True when a tree crown of `reach` at `p` touches no cottage, chimney or tower,
+## no other tree, not the well, and stays on the island.
+func _tree_clear(p: Vector3, reach: float) -> bool:
+	if Vector2(p.x, p.z).length() > island_radius - reach * 0.5 - 0.6:
+		return false
+	for o in _boxes:
+		var dx := maxf(maxf(float(o["x0"]) - p.x, 0.0), p.x - float(o["x1"]))
+		var dz := maxf(maxf(float(o["z0"]) - p.z, 0.0), p.z - float(o["z1"]))
+		if Vector2(dx, dz).length() < reach:
+			return false
+	for t in trees:
+		var q: Vector3 = t["pos"]
+		if Vector2(q.x - p.x, q.z - p.z).length() < reach + TREE_REACH * float(t["scale"]) * 0.7:
+			return false
+	if Vector2(p.x + 3.6, p.z - 12.6).length() < reach + 1.0:
+		return false
+	return true
+
+
 func _build_trees() -> void:
 	var trunk := PixelArt.toon(Color("#6e5266"))
 	var foliage := [PixelArt.toon(Color("#f5a9c8")), PixelArt.toon(Color("#f7c4d8")), PixelArt.toon(Color("#e58fb5")), PixelArt.toon(Color("#ffd1e3"))]
 	for k in 9:
-		var a := k / 9.0 * TAU + _rng.randf_range(-0.15, 0.15)
-		var r := _rng.randf_range(14.5, 16.5)
-		var p := Vector3(cos(a) * r, 0, sin(a) * r)
 		var s := _rng.randf_range(0.8, 1.15)
+		# Try the spot around the rim first, then anywhere open; skip the tree if
+		# nothing is clear, rather than growing it through a cottage.
+		var p = null
+		for attempt in 40:
+			var a := k / 9.0 * TAU + _rng.randf_range(-0.15, 0.15) if attempt < 12 else _rng.randf() * TAU
+			var r := _rng.randf_range(14.5, 16.5) if attempt < 12 else _rng.randf_range(6.0, island_radius - 2.0)
+			var c := Vector3(cos(a) * r, 0, sin(a) * r)
+			if _tree_clear(c, TREE_REACH * s):
+				p = c
+				break
+		if p == null:
+			continue
 		var g := Node3D.new()
 		g.position = p
 		g.scale = Vector3.ONE * s

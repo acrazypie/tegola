@@ -1,0 +1,5 @@
+Shantell Sans (Regular, SemiBold, ExtraBold static instances from Google Fonts)
+Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is available at https://openfontlicense.org

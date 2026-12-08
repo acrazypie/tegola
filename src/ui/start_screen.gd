@@ -1,5 +1,6 @@
 extends Control
-## Title screen over the live village: the name, one line, and three slate tiles.
+## Title screen over the live village: the name in cream ink and three paper
+## buttons, set straight on the night (the canvas mockup).
 
 signal play_pressed
 signal settings_pressed
@@ -9,6 +10,7 @@ const UiKit = preload("res://src/ui/ui_kit.gd")
 const VERSION := "Version 0.2"
 
 var _title: Label
+var _place: Label
 var _play: Button
 var _played_intro := false
 
@@ -16,8 +18,9 @@ var _played_intro := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiKit.theme()
-	# Near-opaque under the whole text column (to ~910 px), fading out by 70%.
-	add_child(UiKit.left_scrim(0.94, 0.7, 0.68))
+	# No paper sheet here: the title and buttons sit straight on the night village,
+	# as in the canvas mockup. A faint navy shade keeps the small text readable.
+	add_child(UiKit.left_scrim(0.35, 0.5, 0.3, UiKit.INK))
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -30,20 +33,20 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 0)
 	margin.add_child(column)
 
-	_title = UiKit.label("Tegola", UiKit.SIZE_TITLE, UiKit.MIST)
-	_title.add_theme_color_override("font_shadow_color", UiKit.MORTAR)
-	_title.add_theme_constant_override("shadow_offset_x", 0)
-	_title.add_theme_constant_override("shadow_offset_y", 12)
+	_title = UiKit.night_title("Tegola", UiKit.SIZE_TITLE)
 	column.add_child(_title)
-	var tagline := UiKit.label("A quiet night of fixing roofs and bonking robots.", 30, UiKit.MIST_MUTED)
+	var tagline := UiKit.night_title("A quiet night of fixing roofs and bonking robots.", 30)
 	column.add_child(tagline)
+	_place = UiKit.night_title("", UiKit.SIZE_SMALL + 4)
+	_place.add_theme_color_override("font_color", UiKit.PATCH_LIGHT)
+	column.add_child(_place)
 
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 64)
 	column.add_child(gap)
 
 	var tiles := VBoxContainer.new()
-	tiles.add_theme_constant_override("separation", 10)
+	tiles.add_theme_constant_override("separation", 26)
 	column.add_child(tiles)
 	_play = UiKit.tile_button("Play")
 	_play.pressed.connect(func() -> void: play_pressed.emit())
@@ -55,13 +58,18 @@ func _ready() -> void:
 	quit.pressed.connect(func() -> void: quit_pressed.emit())
 	tiles.add_child(UiKit.course(quit, 0))
 
-	var version := UiKit.label(VERSION, UiKit.SIZE_SMALL, UiKit.MIST_MUTED)
+	var version := UiKit.night_title(VERSION, UiKit.SIZE_SMALL)
 	add_child(version)
 	# Bottom-left corner, lined up with the column: 160 px in, 40 px up.
 	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 40)
 	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	version.offset_left = 160
 	version.offset_right = 160 + version.get_combined_minimum_size().x
+
+
+## Which village and season this run shows, under the tagline.
+func set_place(text: String) -> void:
+	_place.text = text
 
 
 func open() -> void:
