@@ -39,14 +39,14 @@ button offer the right file.
 version numbers. After `butler login`:
 
 ```bash
-butler push build/exports/tegola-1.0-windows.zip acrazypie/tegola:windows --userversion 1.0
-butler push build/exports/tegola-1.0-linux.zip   acrazypie/tegola:linux   --userversion 1.0
-butler push build/exports/tegola-1.0-macos.zip   acrazypie/tegola:mac     --userversion 1.0
+butler push build/exports/tegola-1.0-windows.zip egenesio/tegola:windows --userversion 1.0
+butler push build/exports/tegola-1.0-linux.zip   egenesio/tegola:linux   --userversion 1.0
+butler push build/exports/tegola-1.0-macos.zip   egenesio/tegola:mac     --userversion 1.0
 ```
 
-Channel names containing `windows`, `linux` or `mac` get the platform tag
-automatically. Replace `acrazypie/tegola` with the page's real
-`user/game` slug.
+The page is https://egenesio.itch.io/tegola, so the target is
+`egenesio/tegola` (the itch username, not the GitHub one). Channel names
+containing `windows`, `linux` or `mac` get the platform tag automatically.
 
 ## macOS: unsigned build
 

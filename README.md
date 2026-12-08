@@ -1,4 +1,6 @@
-# Tegola
+<h1 align="center">
+  <img src=".github/assets/tegola-banner.png" alt="Tegola" width="720">
+</h1>
 
 *A quiet night of fixing roofs and bonking robots.*
 
