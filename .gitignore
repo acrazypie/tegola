@@ -1,15 +1,82 @@
-# Godot 4+ specific ignores
+# ---------------------------------------------------------------------------
+# Godot 4
+# ---------------------------------------------------------------------------
+# Editor cache and imported resources (rebuilt on open). Keep *.import and
+# *.uid files next to assets and scripts: Godot 4.4+ needs them committed.
 .godot/
-
-# Godot-specific ignores
-.import/
-export.cfg
-export_presets.cfg
-
-# Imported translations (automatically generated from CSV files)
+/android/
 *.translation
+*.tmp
 
-# Mono-specific ignores
-.mono/
-data_*/
-mono_crash.*.json
+# Export presets can hold keystore and signing passwords. Keep local.
+export_presets.cfg
+export_credentials.cfg
+
+# ---------------------------------------------------------------------------
+# Build and export outputs
+# ---------------------------------------------------------------------------
+/build/
+/builds/
+/export/
+/exports/
+/dist/
+*.pck
+*.exe
+*.x86_64
+*.x86_32
+*.arm64
+*.app
+*.dmg
+*.apk
+*.aab
+*.ipa
+*.wasm
+
+# Test runner output (gdUnit4)
+/reports/
+/test-results/
+
+# ---------------------------------------------------------------------------
+# Studio / Claude Code local state
+# ---------------------------------------------------------------------------
+CLAUDE.local.md
+project.local.yaml
+.claude/settings.local.json
+.claude/agent-memory/
+.claude/worktrees/
+production/session-state/*
+!production/session-state/.gitkeep
+production/session-logs/
+.impeccable/hook.cache.json
+/studio-tests
+
+# Scratch work: throwaway capture scripts and screenshots
+/.scratch/
+
+# ---------------------------------------------------------------------------
+# Secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+*.keystore
+*.jks
+
+# ---------------------------------------------------------------------------
+# Editors and OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Third-party studio template docs (cloned, not project-authored)
+# ---------------------------------------------------------------------------
+/docs/
+/.claude/
+/studio-tests/
+/CHANGELOG.md
+/UPGRADING.md

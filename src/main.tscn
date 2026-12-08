@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://src/world/village.gd" id="2_village"]
+[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://src/fx/cube_particles.gd" id="5_particles"]
+[ext_resource type="Script" path="res://src/world/ambient_life.gd" id="6_ambient"]
+[ext_resource type="Script" path="res://src/audio/chiptune.gd" id="7_audio"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="8_hud"]
+[ext_resource type="Script" path="res://src/ui/hammer_cursor.gd" id="9_hammer"]
+
+[sub_resource type="Environment" id="Environment_tegola"]
+background_mode = 1
+background_color = Color(0.106, 0.106, 0.224, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.58, 0.86, 1)
+ambient_light_energy = 0.45
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="GameView" type="SubViewportContainer" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="World" type="SubViewport" parent="GameView"]
+handle_input_locally = false
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="GameView/World"]
+environment = SubResource("Environment_tegola")
+
+[node name="Sun" type="DirectionalLight3D" parent="GameView/World"]
+light_color = Color(0.76, 0.78, 1, 1)
+light_energy = 0.5
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 140.0
+
+[node name="IsoCamera" type="Camera3D" parent="GameView/World"]
+projection = 1
+size = 20.0
+far = 200.0
+script = ExtResource("4_camera")
+
+[node name="Village" type="Node3D" parent="GameView/World"]
+script = ExtResource("2_village")
+
+[node name="AmbientLife" type="Node3D" parent="GameView/World"]
+script = ExtResource("6_ambient")
+
+[node name="Particles" type="Node3D" parent="GameView/World"]
+script = ExtResource("5_particles")
+
+[node name="Chiptune" type="Node" parent="."]
+script = ExtResource("7_audio")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("8_hud")
+
+[node name="Menus" type="CanvasLayer" parent="."]
+
+[node name="HammerCursor" type="CanvasLayer" parent="."]
+script = ExtResource("9_hammer")

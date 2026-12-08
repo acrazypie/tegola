@@ -1,0 +1,43 @@
+/* Tegola on itch.io: custom CSS, matching egenesio.com (Inter, ink on paper,
+   one green accent, pill buttons, hairline rules).
+   itch.io only accepts custom CSS once they enable it for your account; until
+   then the theme settings alone get most of the way. Paste into
+   Edit theme > CSS. */
+
+.view_game_page,
+.view_game_page .formatted_description {
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.view_game_page .formatted_description { font-size: 16px; line-height: 1.5; }
+
+/* The first line is the metadata row, in mono like the site. */
+.view_game_page .formatted_description > p:first-of-type {
+  font: 400 13px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  color: #585858;
+}
+
+.view_game_page .formatted_description h2 {
+  font-weight: 600; font-size: 20px; letter-spacing: -0.02em; margin: 40px 0 8px;
+}
+.view_game_page .formatted_description h3 {
+  font-weight: 600; font-size: 16px; margin: 20px 0 6px;
+}
+.view_game_page .formatted_description hr {
+  border: 0; border-top: 1.5px solid #121212; margin: 40px 0 0;
+}
+.view_game_page .formatted_description a {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Pill buttons: green fill for primary, outlined otherwise. */
+.view_game_page .button {
+  border-radius: 999px; border: 1.5px solid #121212;
+  font: 600 15px/1 Inter, system-ui, sans-serif; text-shadow: none; box-shadow: none;
+}
+.view_game_page .button:hover { box-shadow: inset 0 0 0 1.5px #121212; }
+
+/* Screenshots and the game frame get the site's rounded frame. */
+.view_game_page .screenshot_list img,
+.view_game_page .game_frame { border: 1.5px solid #121212; border-radius: 28px; }

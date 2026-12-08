@@ -1,0 +1,45 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+swing_cooldown = 0.18
+robot_pick_radius = 16.0
+hole_pick_radius = 13.0
+crate_pick_radius = 12.0
+start_scraps = 0
+fix_cost = 3
+fix_hold_seconds = 1.2
+scrap_pickup_radius = 14.0
+max_holes = 10
+start_holes = 5
+patch_fade_seconds = 40.0
+robot_hp = PackedInt32Array(1, 2, 4)
+robot_scraps = PackedInt32Array(2, 4, 8)
+robot_speed = PackedFloat32Array(1.5, 1.1, 0.75)
+robot_weights = PackedFloat32Array(0.45, 0.4, 0.15)
+max_robots = 5
+start_robots = 3
+pry_chance = 0.45
+pry_seconds = 2.8
+spawn_interval_min = 10.0
+spawn_interval_max = 16.0
+first_spawn_delay = 6.0
+knockback = 6.0
+crate_hits = 2
+crate_scraps = 2
+crate_respawn_seconds = 40.0
+grid_spacing = 8.6
+house_size_min = 6.2
+house_size_max = 7.0
+house_height_min = 3.0
+house_height_variation = 0.8
+island_radius = 19.0
+zoom_levels = PackedFloat32Array(9, 11, 13, 16, 20)
+default_zoom = 2
+pan_speed_min = 4.0
+pan_speed_max = 16.0
+edge_scroll_margin = 12.0
+camera_bounds = 13.0
+follow_sharpness = 0.004

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-08T17:27:51.575Z",
+        "reason": "itch page must match egenesio.com, which uses Inter; portfolio repo already ignores it (commit 9d85b44)"
+      }
+    ]
+  }
+}
