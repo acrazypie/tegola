@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+ <defs><radialGradient id="g"><stop offset="0" stop-color="#f2b84b" stop-opacity=".75"/><stop offset="1" stop-color="#f2b84b" stop-opacity="0"/></radialGradient></defs>
+ <rect x="8" y="8" width="240" height="240" rx="52" fill="#1b2550" stroke="#1a1630" stroke-width="8"/>
+ <g fill="#f3ead8"><circle cx="52" cy="58" r="3"/><circle cx="84" cy="40" r="2"/><circle cx="40" cy="104" r="2.5"/><circle cx="214" cy="118" r="2"/><circle cx="150" cy="36" r="2"/></g>
+ <circle cx="196" cy="64" r="24" fill="#f3ead8"/><circle cx="208" cy="56" r="22" fill="#1b2550"/>
+ <circle cx="94" cy="182" r="44" fill="url(#g)"/>
+ <g stroke="#1a1630" stroke-width="7" stroke-linejoin="round">
+  <polygon points="64,146 128,178 128,226 64,194" fill="#f3ead8"/>
+  <polygon points="128,178 192,146 192,194 128,226" fill="#cdbb98"/>
+  <polygon points="52,146 128,184 128,66" fill="#c8674a"/>
+  <polygon points="128,184 204,146 128,66" fill="#9c4a35"/>
+  <polygon points="84,170 104,180 104,200 84,190" fill="#f2b84b"/>
+  <polygon points="150,186 170,176 170,204 150,214" fill="#4a4560"/>
+ </g>
+ <g stroke="#e8957a" stroke-width="4" stroke-linecap="round"><line x1="76" y1="148" x2="104" y2="104"/><line x1="98" y1="160" x2="118" y2="94"/></g>
+</svg>
