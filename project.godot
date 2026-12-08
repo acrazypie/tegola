@@ -13,6 +13,8 @@ config_version=5
 config/name="Tegola"
 config/description="A chill game you can play to relax. Fix rooftops and bonk robots."
 run/main_scene="res://src/main.tscn"
+config/icon="res://icon.svg"
+config/version="1.0"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

@@ -3,8 +3,9 @@
 #
 #   tools/build/export.sh [version]
 #
-# version defaults to `git describe`. Set GODOT to use a specific binary;
-# otherwise a `godot` on PATH, then the Flathub Godot, is used. Needs the
+# version defaults to application/config/version in project.godot. Set
+# GODOT to use a specific binary; otherwise a `godot` on PATH, then the
+# Flathub Godot, is used. Needs the
 # export templates matching the editor version (Editor > Manage Export
 # Templates).
 set -euo pipefail
@@ -12,7 +13,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 
-version="${1:-$(git describe --tags --always --dirty)}"
+version="${1:-$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)}"
+version="${version:-$(git describe --tags --always --dirty)}"
 
 if [[ -n "${GODOT:-}" ]]; then
 	read -r -a godot <<<"$GODOT"
