@@ -7,7 +7,6 @@ signal settings_pressed
 signal quit_pressed
 
 const UiKit = preload("res://src/ui/ui_kit.gd")
-const VERSION := "Version 0.2"
 
 var _title: Label
 var _place: Label
@@ -58,7 +57,10 @@ func _ready() -> void:
 	quit.pressed.connect(func() -> void: quit_pressed.emit())
 	tiles.add_child(UiKit.course(quit, 0))
 
-	var version := UiKit.night_title(VERSION, UiKit.SIZE_SMALL)
+	var version := UiKit.night_title(
+		"Version %s" % ProjectSettings.get_setting("application/config/version", "dev"),
+		UiKit.SIZE_SMALL
+	)
 	add_child(version)
 	# Bottom-left corner, lined up with the column: 160 px in, 40 px up.
 	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 40)

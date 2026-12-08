@@ -5,16 +5,16 @@ Downloadable builds for Windows, Linux and macOS.
 ## 1. Build
 
 ```bash
-tools/build/export.sh 0.2
+tools/build/export.sh
 ```
 
 This writes three zips to `build/exports/` (gitignored):
 
 | File | Contents | Size (approx.) |
 |------|----------|----------------|
-| `tegola-0.2-windows.zip` | `Tegola.exe`, one file, game data embedded | 38 MB |
-| `tegola-0.2-linux.zip` | `Tegola.x86_64`, one file, game data embedded | 28 MB |
-| `tegola-0.2-macos.zip` | `Tegola.app`, universal (Intel and Apple Silicon), ad-hoc signed | 59 MB |
+| `tegola-1.0-windows.zip` | `Tegola.exe`, one file, game data embedded | 38 MB |
+| `tegola-1.0-linux.zip` | `Tegola.x86_64`, one file, game data embedded | 28 MB |
+| `tegola-1.0-macos.zip` | `Tegola.app`, universal (Intel and Apple Silicon), ad-hoc signed | 59 MB |
 
 The script needs Godot 4.7.2 and its export templates (Editor > Manage
 Export Templates). It uses `$GODOT`, then `godot` on PATH, then the Flathub
@@ -22,8 +22,9 @@ Godot. On first run it copies `tools/build/export_presets.template.cfg` to
 `export_presets.cfg`, which is gitignored because Godot stores signing
 passwords there.
 
-Bump the version shown on the start screen (`VERSION` in
-`src/ui/start_screen.gd`) and pass the same number to the script.
+The version comes from `application/config/version` in `project.godot`.
+The start screen shows it and the script names the zips after it, so bump
+it there before a release. The icon is `icon.svg` at the project root.
 
 ## 2. Upload by hand
 
@@ -38,14 +39,14 @@ button offer the right file.
 version numbers. After `butler login`:
 
 ```bash
-butler push build/exports/tegola-0.2-windows.zip acrazypie/tegola:windows --userversion 0.2
-butler push build/exports/tegola-0.2-linux.zip   acrazypie/tegola:linux   --userversion 0.2
-butler push build/exports/tegola-0.2-macos.zip   acrazypie/tegola:mac     --userversion 0.2
+butler push build/exports/tegola-1.0-windows.zip egenesio/tegola:windows --userversion 1.0
+butler push build/exports/tegola-1.0-linux.zip   egenesio/tegola:linux   --userversion 1.0
+butler push build/exports/tegola-1.0-macos.zip   egenesio/tegola:mac     --userversion 1.0
 ```
 
-Channel names containing `windows`, `linux` or `mac` get the platform tag
-automatically. Replace `acrazypie/tegola` with the page's real
-`user/game` slug.
+The page is https://egenesio.itch.io/tegola, so the target is
+`egenesio/tegola` (the itch username, not the GitHub one). Channel names
+containing `windows`, `linux` or `mac` get the platform tag automatically.
 
 ## macOS: unsigned build
 
