@@ -9,6 +9,13 @@ under the moon, lanterns glowing on every roof, while a few robots pry the tiles
 loose. Your mouse pointer is the hammer: bonk the robots, sweep up the scraps
 they drop, and patch every roof back up. No health, no timer, no game over.
 
+## Get the game
+
+Ready-to-play builds for Windows, Linux and macOS are on itch.io:
+**[egenesio.itch.io/tegola](https://egenesio.itch.io/tegola)**. Buying it there
+is the way to support the game. The source code here is public so you can read
+it, learn from it or build it yourself.
+
 ## How it plays
 
 - **Bonk.** Click a robot to swing the hammer. Scuttlers pop in one hit,
@@ -27,7 +34,7 @@ they drop, and patch every roof back up. No health, no timer, no game over.
 | Mouse wheel | Zoom |
 | Esc | Pause |
 
-## Running it
+## Building from source
 
 You need [Godot 4.7](https://godotengine.org/download) (standard build, not .NET).
 
@@ -49,9 +56,16 @@ You need [Godot 4.7](https://godotengine.org/download) (standard build, not .NET
 ## Credits
 
 - Design and development: Elisa
-- Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans),
-  SIL Open Font License 1.1 (see `assets/fonts/OFL.txt`)
+- Fonts: [Shantell Sans](https://github.com/arrowtype/shantell-sans) and
+  [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), both under
+  the SIL Open Font License 1.1 (see `assets/fonts/`)
 
 ## License
 
-See [LICENSE](LICENSE).
+- **Code** (GDScript, shaders, scenes, build scripts): MIT, see [LICENSE](LICENSE).
+- **Name, icon, images, itch page and design docs**: all rights reserved.
+  Please don't distribute or sell builds under the Tegola name or with its icon.
+- **Fonts**: SIL Open Font License 1.1.
+
+The details are in [LICENSE-ASSETS.md](LICENSE-ASSETS.md). Versions up to v1.0
+were released under MIT alone.
